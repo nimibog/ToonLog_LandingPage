@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ToonLog — Speak Your Day, Keep It as a 4-Panel Webtoon</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Serif (Merriweather & Noto Serif KR) + Sans (Inter & Noto Sans KR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF7F2',
+            paperAlt: '#F3EDE2',
+            ink: '#1F1C18',
+            inkMuted: '#5C554B',
+            terracotta: '#C85A32',
+            terracottaDark: '#A84724',
+            sandBorder: '#E6DFD3',
+          },
+          fontFamily: {
+            serif: ['"Merriweather"', '"Noto Serif KR"', 'Georgia', 'serif'],
+            sans: ['"Inter"', '"Noto Sans KR"', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            editorial: '0 10px 30px -10px rgba(31, 28, 24, 0.08)',
+            card: '0 4px 16px -4px rgba(31, 28, 24, 0.06)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1F1C18;
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-editorial {
+      font-family: 'Merriweather', 'Noto Serif KR', Georgia, serif;
+    }
+    /* Subtle paper grain effect */
+    .paper-texture {
+      background-image: radial-gradient(rgba(31, 28, 24, 0.03) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+    .comic-panel {
+      border: 2px solid #1F1C18;
+      border-radius: 14px;
+      background: #FFFDF9;
+      box-shadow: 3px 3px 0px rgba(31, 28, 24, 0.12);
+    }
+    .speech-bubble {
+      position: relative;
+      background: #FFFFFF;
+      border: 1.5px solid #1F1C18;
+      border-radius: 14px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      font-weight: 600;
+      color: #1F1C18;
+    }
+  </style>
+</head>
+<body class="paper-texture antialiased selection:bg-terracotta selection:text-white">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-paper/90 backdrop-blur-md border-b border-sandBorder">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <span class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center font-editorial font-black text-lg shadow-sm group-hover:bg-terracottaDark transition">
+          T
+        </span>
+        <span class="font-editorial font-black text-xl sm:text-2xl tracking-tight text-ink">
+          ToonLog
+        </span>
+      </a>
+
+      <!-- Desktop Smooth-Scroll Links -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-inkMuted">
+        <a href="#story" class="hover:text-ink transition" data-i18n="nav_story">Story & Philosophy</a>
+        <a href="#use-cases" class="hover:text-ink transition" data-i18n="nav_usecases">Use Cases</a>
+        <a href="#how-it-works" class="hover:text-ink transition" data-i18n="nav_how">How It Works</a>
+        <a href="#pricing" class="hover:text-ink transition" data-i18n="nav_pricing">Pricing</a>
+        <a href="#faq" class="hover:text-ink transition" data-i18n="nav_faq">FAQ</a>
+      </nav>
+
+      <!-- Language Switcher + Primary CTA -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Bilingual Switcher Pill matching ToonLog App -->
+        <div class="inline-flex items-center p-1 rounded-full bg-paperAlt border border-sandBorder" role="group" aria-label="Language Switcher">
+          <button
+            id="btn-lang-ko"
+            type="button"
+            onclick="setLanguage('ko')"
+            class="px-2.5 py-1 rounded-full text-xs font-semibold transition text-inkMuted hover:text-ink"
+          >
+            한국어
+          </button>
+          <button
+            id="btn-lang-en"
+            type="button"
+            onclick="setLanguage('en')"
+            class="px-2.5 py-1 rounded-full text-xs font-semibold transition bg-ink text-white shadow-sm"
+          >
+            EN
+          </button>
+        </div>
+
+        <!-- Primary CTA -->
+        <button
+          type="button"
+          onclick="openBetaModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-[0.98]"
+        >
+          <span data-i18n="nav_cta">Start Webtoon Diary</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Section 1: Hero Section -->
+  <section class="pt-10 pb-16 sm:pt-16 sm:pb-24 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      
+     <!-- Left Column: Copy & CTAs -->
+      <div class="lg:col-span-6 space-y-7 sm:space-y-8 text-center lg:text-left">
+        <!-- Beta Status Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-paperAlt border border-sandBorder text-xs font-semibold text-ink">
+          <span class="w-2 h-2 rounded-full bg-terracotta animate-pulse"></span>
+          <span data-i18n="hero_badge">Closed Beta Live · Nov 29 – Dec 5, 2026</span>
+        </div>
+        <!-- Main Headline -->
+        <h1 class="font-editorial font-black text-3xl sm:text-5xl lg:text-[3.35rem] leading-[1.34] sm:leading-[1.32] tracking-tight text-ink" data-i18n="hero_title">
+          Speak your day. Keep it as a 4-panel webtoon.
+        </h1>
+
+        <!-- Subheadline -->
+        <p class="text-base sm:text-lg text-inkMuted leading-relaxed max-w-xl mx-auto lg:mx-0" data-i18n="hero_subtitle">
+          No blank-page pressure. No writing fatigue. Just say how your day felt, and ToonLog turns your passing moments into a warm, vertical-scrolling 4-panel comic diary you'll actually love looking back on.
+        </p>
+
+        <!-- Dual CTAs -->
+        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+          <button
+            type="button"
+            onclick="openBetaModal()"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white font-semibold text-base shadow-editorial transition flex items-center justify-center gap-2"
+          >
+            <span data-i18n="hero_cta_primary">Try ToonLog</span>
+            <span>→</span>
+          </button>
+          <a
+            href="#how-it-works"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white hover:bg-paperAlt text-ink border border-sandBorder font-semibold text-base transition flex items-center justify-center gap-2"
+            data-i18n="hero_cta_secondary"
+          >
+            See How It Works
+          </a>
+        </div>
+
+        <!-- Micro-Trust Points -->
+        <div class="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs sm:text-sm text-inkMuted">
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span data-i18n="hero_trust_1">Voice or text in 30 seconds</span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span data-i18n="hero_trust_2">Consistent personal protagonist</span>
+          </span>
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span data-i18n="hero_trust_3">Export as PDF E-Book</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive App Mockup Preview -->
+      <div class="lg:col-span-6">
+        <div class="max-w-md mx-auto bg-white rounded-[28px] border border-sandBorder shadow-editorial p-4 sm:p-6 space-y-4">
+          
+          <!-- Mockup Top App Header -->
+          <div class="flex items-center justify-between pb-2 border-b border-sandBorder/70">
+            <span class="font-editorial font-black text-lg text-ink">ToonLog</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-paperAlt text-inkMuted" data-i18n="mock_preview_badge">Interactive Preview</span>
+            </div>
+          </div>
+
+          <!-- Protagonist Locked Card -->
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-paper border border-sandBorder">
+            <div class="flex items-center gap-3">
+              <!-- Protagonist Avatar -->
+              <div class="w-11 h-11 rounded-xl bg-paperAlt border border-sandBorder flex items-center justify-center overflow-hidden shrink-0">
+                <img
+                  src="https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/%EC%BA%90%EB%A6%AD%ED%84%B0.jpg"
+                  alt="Protagonist"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-ink" data-i18n="mock_protagonist">Protagonist</span>
+                  <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">🔒 Locked</span>
+                </div>
+                <p class="text-[11px] text-inkMuted line-clamp-1" data-i18n="mock_protagonist_desc">Warm webtoon style · Consistent character</p>
+              </div>
+            </div>
+            <span class="text-xs font-semibold text-inkMuted">Edit ›</span>
+          </div>
+
+          <!-- Sample Story Switcher Tabs -->
+          <div class="bg-paper rounded-2xl p-3.5 border border-sandBorder space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted" data-i18n="mock_sample_label">Try a Sample Voice Note:</span>
+              <div class="flex gap-1.5">
+                <button
+                  type="button"
+                  onclick="selectSampleStory(0)"
+                  id="sample-btn-0"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-ink text-white transition"
+                  data-i18n="mock_tab_1"
+                >
+                  Half-Day Off
+                </button>
+                <button
+                  type="button"
+                  onclick="selectSampleStory(1)"
+                  id="sample-btn-1"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-inkMuted border border-sandBorder hover:text-ink transition"
+                  data-i18n="mock_tab_2"
+                >
+                  Rainy Café
+                </button>
+              </div>
+            </div>
+
+            <!-- Transcript Box -->
+            <div class="flex items-start gap-2.5 bg-white p-3 rounded-xl border border-sandBorder/80">
+              <span class="w-7 h-7 rounded-full bg-terracotta text-white flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 14a3 3 0 003-3V5a3 3 0 10-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 0014 0h-2z"/></svg>
+              </span>
+              <p id="mock-transcript" class="text-xs text-ink leading-relaxed italic">
+                "Took a half-day off at 1 PM today! Packed my bag early, grabbed a warm coffee, and spent a quiet afternoon building my own app."
+              </p>
+            </div>
+          </div>
+
+          <!-- Resulting 4-Panel Webtoon Strip Preview -->
+          <div class="space-y-2.5 pt-1">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span id="mock-emotion" class="text-xs font-bold text-terracotta">✨ Excited</span>
+                <span class="text-[11px] text-inkMuted">2026-11-24</span>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-ink text-white" data-i18n="mock_long_png">4-Panel Webtoon</span>
+            </div>
+
+            <h3 id="mock-comic-title" class="font-editorial font-bold text-base text-ink">
+              My Digital Sanctuary
+            </h3>
+
+<!-- 2x2 Grid representing the 4 panels cleanly in viewport -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <!-- Panel 1 -->
+              <div class="comic-panel p-2.5 flex flex-col justify-between gap-1.5 min-h-[118px] bg-[#FFF8EE]">
+                <div class="flex justify-between items-start gap-1">
+                  <span class="text-[10px] font-bold text-inkMuted">01</span>
+                </div>
+                <img
+                  id="panel-1-img"
+                  src="https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/halfday-01.jpg"
+                  alt="Sample Panel 1"
+                  class="w-full h-auto object-contain rounded-lg border border-ink/15 bg-white"
+                />
+              </div>
+
+              <!-- Panel 2 -->
+              <div class="comic-panel p-2.5 flex flex-col justify-between gap-1.5 min-h-[118px] bg-[#F7F9F5]">
+                <div class="flex justify-between items-start">
+                  <span class="text-[10px] font-bold text-inkMuted">02</span>
+                </div>
+                <img
+                  id="panel-2-img"
+                  src="https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/halfday-02.jpg"
+                  alt="Sample Panel 2"
+                  class="w-full h-auto object-contain rounded-lg border border-ink/15 bg-white"
+                />
+              </div>
+
+              <!-- Panel 3 -->
+              <div class="comic-panel p-2.5 flex flex-col justify-between gap-1.5 min-h-[118px] bg-[#FDF6F0]">
+                <div class="flex justify-between items-start">
+                  <span class="text-[10px] font-bold text-inkMuted">03</span>
+                </div>
+                <img
+                  id="panel-3-img"
+                  src="https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/halfday-03.jpg"
+                  alt="Sample Panel 3"
+                  class="w-full h-auto object-contain rounded-lg border border-ink/15 bg-white"
+                />
+              </div>
+
+              <!-- Panel 4 -->
+              <div class="comic-panel p-2.5 flex flex-col justify-between gap-1.5 min-h-[118px] bg-[#F5F3FA]">
+                <div class="flex justify-between items-start">
+                  <span class="text-[10px] font-bold text-inkMuted">04</span>
+                </div>
+                <img
+                  id="panel-4-img"
+                  src="https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/halfday-04.jpg"
+                  alt="Sample Panel 4"
+                  class="w-full h-auto object-contain rounded-lg border border-ink/15 bg-white"
+                />
+              </div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Story & Philosophy -->
+  <section id="story" class="py-16 sm:py-24 px-4 sm:px-6 bg-paperAlt/60 border-y border-sandBorder">
+    <div class="max-w-5xl mx-auto space-y-12">
+      
+      <!-- Creator Narrative Header -->
+      <div class="max-w-3xl mx-auto text-center space-y-4">
+        <span class="text-xs font-bold uppercase tracking-widest text-terracotta" data-i18n="story_eyebrow">
+          Story & Philosophy
+        </span>
+        <h2 class="font-editorial font-black text-2xl sm:text-4xl text-ink leading-tight" data-i18n="story_title">
+          Why I Built ToonLog: For Everyone Who Wants to Remember, Without the Burden of Writing
+        </h2>
+        <p class="text-base sm:text-lg text-inkMuted leading-relaxed pt-2" data-i18n="story_lead">
+          We all know keeping a daily journal brings clarity and peace—yet sitting down at the end of a tiring day to stare at a blank page takes real willpower. As an everyday creator in my 50s in Korea who values daily reflection, I asked a simple question: <span class="text-ink font-semibold">"What if you could just talk about your day like telling a friend, and wake up to a 4-panel comic of your life?"</span>
+        </p>
+      </div>
+
+      <!-- 3 Core Pillars -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Pillar 1 -->
+        <div class="bg-white rounded-3xl p-7 border border-sandBorder shadow-card space-y-3">
+          <div class="w-11 h-11 rounded-2xl bg-paperAlt text-terracotta flex items-center justify-center text-xl font-bold">
+            🎙️
+          </div>
+          <h3 class="font-editorial font-bold text-lg text-ink" data-i18n="pillar_1_title">
+            Zero Friction, Pure Voice
+          </h3>
+          <p class="text-sm text-inkMuted leading-relaxed" data-i18n="pillar_1_desc">
+            Lower the barrier to journaling. No need to craft polished sentences—just tap the microphone and speak naturally for 30 seconds on your commute or before bed.
+          </p>
+        </div>
+
+        <!-- Pillar 2 -->
+        <div class="bg-white rounded-3xl p-7 border border-sandBorder shadow-card space-y-3">
+          <div class="w-11 h-11 rounded-2xl bg-paperAlt text-terracotta flex items-center justify-center text-xl font-bold">
+            🖼️
+          </div>
+          <h3 class="font-editorial font-bold text-lg text-ink" data-i18n="pillar_2_title">
+            Brief Visuals, Lasting Memories
+          </h3>
+          <p class="text-sm text-inkMuted leading-relaxed" data-i18n="pillar_2_desc">
+            Walls of text rarely get re-read. Four expressive panels with concise dialogue capture the mood and atmosphere of your day so you actually enjoy revisiting your past.
+          </p>
+        </div>
+
+        <!-- Pillar 3 -->
+        <div class="bg-white rounded-3xl p-7 border border-sandBorder shadow-card space-y-3">
+          <div class="w-11 h-11 rounded-2xl bg-paperAlt text-terracotta flex items-center justify-center text-xl font-bold">
+            🔒
+          </div>
+          <h3 class="font-editorial font-bold text-lg text-ink" data-i18n="pillar_3_title">
+            Privacy-First & Authentic
+          </h3>
+          <p class="text-sm text-inkMuted leading-relaxed" data-i18n="pillar_3_desc">
+            No social feed pressure, no likes, and no public performance. Your diaries stay privately on your device, starring your own consistent protagonist.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Section 3: Use Cases -->
+  <section id="use-cases" class="py-16 sm:py-24 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto space-y-12">
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <span class="text-xs font-bold uppercase tracking-widest text-terracotta" data-i18n="use_eyebrow">
+          Use Cases
+        </span>
+        <h2 class="font-editorial font-black text-2xl sm:text-4xl text-ink" data-i18n="use_title">
+          Made for Every Chapter of Real Life
+        </h2>
+        <p class="text-sm sm:text-base text-inkMuted" data-i18n="use_subtitle">
+          Whether you struggle to keep a written diary or want a visual keepsake of a special season, ToonLog adapts to your story.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <!-- Case 1 -->
+        <div class="bg-white rounded-3xl p-7 border border-sandBorder shadow-card flex gap-4 items-start hover:border-terracotta/50 transition">
+          <div class="w-12 h-12 rounded-2xl bg-paperAlt flex items-center justify-center text-2xl shrink-0">
+            🌙
+          </div>
+          <div class="space-y-1.5">
+            <h3 class="font-editorial font-bold text-lg text-ink" data-i18n="case_1_title">
+              Everyday Moments & Busy Professionals
+            </h3>
+            <p class="text-sm text-inkMuted leading-relaxed" data-i18n="case_1_desc">
+              Capture small wins, funny subway observations, or quiet evening thoughts without opening a notebook or typing a single paragraph.
+            </p>
+          </div>
+        </div>
+
+        <!-- Case 2 -->
+        <div class="bg-white rounded-3xl p-7 border border-sandBorder shadow-card flex gap-4 items-start hover:border-terracotta/50 transition">
+          <div class="w-12 h-12 rounded-2xl bg-paperAlt flex items-center justify-center text-2xl shrink-0">
+            💑
+          </div>
+          <div class="space-y-1.5">
+            <h3 class="font-editorial font-bold text-lg text-ink" data-i18n="case_2_title">
+              Couple's Date Log
+            </h3>
+            <p class="text-sm text-inkMuted leading-relaxed" data-i18n="case_2_desc">
+              Turn weekend café dates, road trips, and silly everyday inside jokes into an ongoing comic series you can share and laugh over together.
+            </p>
+          </div>
+        </div>
+
+        <!-- Case 3 -->
+        <div class="bg-white rounded-3xl p-7 border border-sandBorder shadow-card flex gap-4 items-start hover:border-terracotta/50 transition">
+          <div class="w-12 h-12 rounded-2xl bg-paperAlt flex items-center justify-center text-2xl shrink-0">
+            🧸
+          </div>
+          <div class="space-y-1.5">
+            <h3 class="font-editorial font-bold text-lg text-ink" data-i18n="case_3_title">
+              Parenting & Growth Diary
+            </h3>
+            <p class="text-sm text-inkMuted leading-relaxed" data-i18n="case_3_desc">
+              Too exhausted to write after putting the kids to bed? Speak for 20 seconds to preserve their funny quotes and milestones before they fade.
+            </p>
+          </div>
+        </div>
+
+        <!-- Case 4 -->
+        <div class="bg-white rounded-3xl p-7 border border-sandBorder shadow-card flex gap-4 items-start hover:border-terracotta/50 transition">
+          <div class="w-12 h-12 rounded-2xl bg-paperAlt flex items-center justify-center text-2xl shrink-0">
+            📖
+          </div>
+          <div class="space-y-1.5">
+            <h3 class="font-editorial font-bold text-lg text-ink" data-i18n="case_4_title">
+              Personal Memoir & New Chapters
+            </h3>
+            <p class="text-sm text-inkMuted leading-relaxed" data-i18n="case_4_desc">
+              Document a career transition, travel sabbatical, or second act in life—and compile your episodes into a printable PDF comic book.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: How It Works (Interactive 3-Step Walkthrough) -->
+  <section id="how-it-works" class="py-16 sm:py-24 px-4 sm:px-6 bg-paperAlt/60 border-y border-sandBorder">
+    <div class="max-w-5xl mx-auto space-y-12">
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <span class="text-xs font-bold uppercase tracking-widest text-terracotta" data-i18n="how_eyebrow">
+          How It Works
+        </span>
+        <h2 class="font-editorial font-black text-2xl sm:text-4xl text-ink" data-i18n="how_title">
+          From Spoken Thought to Comic Book in 3 Simple Steps
+        </h2>
+      </div>
+
+      <!-- Interactive Step Selector -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Step 1 -->
+        <div
+          onclick="highlightStep(1)"
+          id="step-card-1"
+          class="cursor-pointer bg-white rounded-3xl p-7 border-2 border-terracotta shadow-editorial transition space-y-4"
+        >
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-terracotta text-white text-xs font-bold">STEP 01</span>
+            <span class="text-xs font-semibold text-inkMuted" data-i18n="step_1_quota">Up to 2× / day</span>
+          </div>
+          <h3 class="font-editorial font-bold text-xl text-ink" data-i18n="step_1_title">
+            Set Up Your Protagonist
+          </h3>
+          <p class="text-sm text-inkMuted leading-relaxed" data-i18n="step_1_desc">
+            Snap a selfie or upload a photo once. ToonLog creates a warm webtoon version of you so your character stays consistent across every single diary entry.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div
+          onclick="highlightStep(2)"
+          id="step-card-2"
+          class="cursor-pointer bg-white rounded-3xl p-7 border border-sandBorder hover:border-terracotta/60 shadow-card transition space-y-4"
+        >
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-paperAlt text-ink text-xs font-bold">STEP 02</span>
+            <span class="text-xs font-semibold text-inkMuted" data-i18n="step_2_quota">Voice or Text</span>
+          </div>
+          <h3 class="font-editorial font-bold text-xl text-ink" data-i18n="step_2_title">
+            Speak or Write Your Day
+          </h3>
+          <p class="text-sm text-inkMuted leading-relaxed" data-i18n="step_2_desc">
+            Pick Today or Yesterday, tap the red microphone, and talk freely. Review or tweak the transcribed text anytime before generating your comic.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div
+          onclick="highlightStep(3)"
+          id="step-card-3"
+          class="cursor-pointer bg-white rounded-3xl p-7 border border-sandBorder hover:border-terracotta/60 shadow-card transition space-y-4"
+        >
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-paperAlt text-ink text-xs font-bold">STEP 03</span>
+            <span class="text-xs font-semibold text-inkMuted" data-i18n="step_3_quota">PNG & PDF Book</span>
+          </div>
+          <h3 class="font-editorial font-bold text-xl text-ink" data-i18n="step_3_title">
+            Generate, Archive & Export PDF
+          </h3>
+          <p class="text-sm text-inkMuted leading-relaxed" data-i18n="step_3_desc">
+            Watch your story become a 4-panel vertical webtoon. Revisit entries in your Archive, download Long PNGs, or publish your collection as a PDF E-Book.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Pricing Policy -->
+  <section id="pricing" class="py-16 sm:py-24 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto space-y-10">
+      <div class="text-center space-y-3">
+        <span class="text-xs font-bold uppercase tracking-widest text-terracotta" data-i18n="price_eyebrow">
+          Pricing Policy
+        </span>
+        <h2 class="font-editorial font-black text-2xl sm:text-4xl text-ink" data-i18n="price_title">
+          Simple, Transparent & Built to Last
+        </h2>
+        <p class="text-sm sm:text-base text-inkMuted max-w-2xl mx-auto" data-i18n="price_subtitle">
+          AI comic illustration carries real per-panel generation costs. Our upcoming subscription keeps daily journaling affordable while unlocking unlimited PDF E-Book publishing.
+        </p>
+
+        <!-- Closed Beta Free Callout Banner -->
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200/80 text-xs sm:text-sm font-medium text-amber-900 mt-2">
+          <span>🎁</span>
+          <span data-i18n="price_beta_note">
+            Closed Beta Testers (Nov 29 – Dec 5, 2026) enjoy full Standard-tier limits completely free!
+          </span>
+        </div>
+      </div>
+
+      <!-- Two Side-by-Side Pricing Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        
+        <!-- Free Tier -->
+        <div class="bg-white rounded-3xl p-7 sm:p-8 border border-sandBorder shadow-card flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="font-editorial font-bold text-xl text-ink" data-i18n="plan_free_name">Free Trial</span>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-paperAlt text-inkMuted" data-i18n="plan_free_tag">Starter</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="font-editorial font-black text-3xl sm:text-4xl text-ink">$0</span>
+              <span class="text-sm text-inkMuted" data-i18n="plan_free_period">/ forever</span>
+            </div>
+            <p class="text-sm text-inkMuted" data-i18n="plan_free_desc">
+              Experience turning your voice into a 4-panel webtoon diary before subscribing.
+            </p>
+
+            <ul class="space-y-3 pt-3 border-t border-sandBorder text-sm text-ink">
+              <li class="flex items-start gap-2.5">
+                <span class="text-terracotta font-bold">✓</span>
+                <span data-i18n="plan_free_f1">Starter trial comic generations</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-terracotta font-bold">✓</span>
+                <span data-i18n="plan_free_f2">Basic protagonist character setup</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-terracotta font-bold">✓</span>
+                <span data-i18n="plan_free_f3">Personal Archive & Long PNG download</span>
+              </li>
+              <li class="flex items-start gap-2.5 text-inkMuted">
+                <span>•</span>
+                <span data-i18n="plan_free_f4">PDF E-Book export preview</span>
+              </li>
+            </ul>
+          </div>
+
+          <button
+            type="button"
+            onclick="openBetaModal()"
+            class="w-full py-3 rounded-2xl bg-paperAlt hover:bg-sandBorder/70 text-ink font-semibold text-sm transition"
+            data-i18n="plan_free_cta"
+          >
+            Start with Free Trial
+          </button>
+        </div>
+
+        <!-- Standard Plan -->
+        <div class="bg-white rounded-3xl p-7 sm:p-8 border-2 border-terracotta shadow-editorial flex flex-col justify-between space-y-6 relative">
+          <div class="absolute -top-3.5 right-6 px-3.5 py-1 rounded-full bg-terracotta text-white text-xs font-bold shadow-sm" data-i18n="plan_std_badge">
+            Recommended · Planned
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="font-editorial font-bold text-xl text-ink" data-i18n="plan_std_name">Standard Diary</span>
+            </div>
+            <div>
+              <div class="flex items-baseline gap-1.5 flex-wrap">
+                <span class="font-editorial font-black text-3xl sm:text-4xl text-ink" data-i18n="plan_std_price">₩5,900 ~ ₩7,900</span>
+                <span class="text-sm text-inkMuted" data-i18n="plan_std_period">/ month (~4.99–5.99)</span>
+              </div>
+            </div>
+            <p class="text-sm text-inkMuted" data-i18n="plan_std_desc">
+              Designed for consistent daily journaling and turning your memories into a keepsake book.
+            </p>
+
+            <ul class="space-y-3 pt-3 border-t border-sandBorder text-sm text-ink">
+              <li class="flex items-start gap-2.5">
+                <span class="text-terracotta font-bold">✓</span>
+                <span data-i18n="plan_std_f1"><strong>Up to 3 comic generations/regenerations</strong> every day</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-terracotta font-bold">✓</span>
+                <span data-i18n="plan_std_f2"><strong>Up to 2 protagonist updates</strong> every day</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-terracotta font-bold">✓</span>
+                <span data-i18n="plan_std_f3">Full Archive with emotion tags & Long PNG export</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-terracotta font-bold">✓</span>
+                <span data-i18n="plan_std_f4"><strong>Unlimited PDF E-Book</strong> compilation & publishing</span>
+              </li>
+            </ul>
+          </div>
+
+          <button
+            type="button"
+            onclick="openBetaModal()"
+            class="w-full py-3.5 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white font-semibold text-sm shadow-sm transition"
+            data-i18n="plan_std_cta"
+          >
+            Join Closed Beta (Free Access)
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Interactive FAQ Accordion -->
+  <section id="faq" class="py-16 sm:py-24 px-4 sm:px-6 bg-paperAlt/60 border-t border-sandBorder">
+    <div class="max-w-3xl mx-auto space-y-10">
+      <div class="text-center space-y-3">
+        <span class="text-xs font-bold uppercase tracking-widest text-terracotta">FAQ</span>
+        <h2 class="font-editorial font-black text-2xl sm:text-4xl text-ink" data-i18n="faq_title">
+          Frequently Asked Questions
+        </h2>
+      </div>
+
+      <div class="space-y-3" id="faq-container">
+        <!-- FAQ 1 -->
+        <div class="bg-white rounded-2xl border border-sandBorder overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleFaq(0)"
+            class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-editorial font-bold text-base text-ink hover:bg-paper/50 transition"
+          >
+            <span data-i18n="faq_q1">Do I need any drawing or writing skills?</span>
+            <span id="faq-icon-0" class="text-terracotta text-xl font-sans transition-transform duration-200">+</span>
+          </button>
+          <div id="faq-ans-0" class="hidden px-6 pb-5 text-sm text-inkMuted leading-relaxed border-t border-sandBorder/50 pt-3" data-i18n="faq_a1">
+            Not at all. Just speak naturally about what happened today or type a few casual lines. ToonLog automatically structures the 4-panel story, dialogue bubbles, and illustrations for you.
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="bg-white rounded-2xl border border-sandBorder overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleFaq(1)"
+            class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-editorial font-bold text-base text-ink hover:bg-paper/50 transition"
+          >
+            <span data-i18n="faq_q2">Does ToonLog support both Korean and English?</span>
+            <span id="faq-icon-1" class="text-terracotta text-xl font-sans transition-transform duration-200">+</span>
+          </button>
+          <div id="faq-ans-1" class="hidden px-6 pb-5 text-sm text-inkMuted leading-relaxed border-t border-sandBorder/50 pt-3" data-i18n="faq_a2">
+            Yes! You can switch the app interface between 한국어 and EN anytime with one tap, and your webtoon dialogue is generated naturally in the language you speak or write.
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="bg-white rounded-2xl border border-sandBorder overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleFaq(2)"
+            class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-editorial font-bold text-base text-ink hover:bg-paper/50 transition"
+          >
+            <span data-i18n="faq_q3">How are my photos and diary entries stored?</span>
+            <span id="faq-icon-2" class="text-terracotta text-xl font-sans transition-transform duration-200">+</span>
+          </button>
+          <div id="faq-ans-2" class="hidden px-6 pb-5 text-sm text-inkMuted leading-relaxed border-t border-sandBorder/50 pt-3" data-i18n="faq_a3">
+            Your uploaded selfie is used solely to establish your protagonist's visual character look. Your comic diaries are saved privately in your browser's local storage—never posted to a public feed.
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="bg-white rounded-2xl border border-sandBorder overflow-hidden">
+          <button
+            type="button"
+            onclick="toggleFaq(3)"
+            class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-editorial font-bold text-base text-ink hover:bg-paper/50 transition"
+          >
+            <span data-i18n="faq_q4">Can I save or print my webtoon diaries as a book?</span>
+            <span id="faq-icon-3" class="text-terracotta text-xl font-sans transition-transform duration-200">+</span>
+          </button>
+          <div id="faq-ans-3" class="hidden px-6 pb-5 text-sm text-inkMuted leading-relaxed border-t border-sandBorder/50 pt-3" data-i18n="faq_a4">
+            Yes! Every single comic can be downloaded as a vertical Long PNG image, and you can bundle multiple entries from your Archive into a clean, readable PDF E-Book for permanent keepsake or printing.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-paper border-t border-sandBorder py-12 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-center sm:justify-start gap-2">
+          <span class="w-7 h-7 rounded-lg bg-terracotta text-white flex items-center justify-center font-editorial font-black text-sm">T</span>
+          <span class="font-editorial font-black text-lg text-ink">ToonLog</span>
+        </div>
+        <p class="text-sm text-inkMuted" data-i18n="footer_creator">
+          Created by Heebok (Heebok in Korea) — Honest stories & creative tools from Korea.
+        </p>
+        <p class="text-xs text-inkMuted/80">© 2026 ToonLog. All rights reserved.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-5 text-sm font-medium text-inkMuted">
+        <a
+          href="https://www.youtube.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-terracotta transition flex items-center gap-1.5"
+        >
+          <span>▶</span>
+          <span>YouTube · Heebok in Korea</span>
+        </a>
+        <a
+          href="mailto:beokricky@gmail.com"
+          class="hover:text-terracotta transition"
+          data-i18n="footer_contact"
+        >
+          Contact & Beta Support
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Beta Launch / Access Modal (No alert() used) -->
+  <div
+    id="beta-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/50 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 border border-sandBorder shadow-2xl space-y-5 relative animate-fadeIn">
+      <button
+        type="button"
+        onclick="closeBetaModal()"
+        aria-label="Close modal"
+        class="absolute top-5 right-5 w-8 h-8 rounded-full bg-paperAlt hover:bg-sandBorder flex items-center justify-center text-ink font-bold transition"
+      >
+        ✕
+      </button>
+
+      <div class="space-y-2">
+        <span class="inline-block px-3 py-1 rounded-full bg-paperAlt text-terracotta text-xs font-bold" data-i18n="modal_badge">
+          7-Day Closed Beta
+        </span>
+        <h3 class="font-editorial font-black text-2xl text-ink" data-i18n="modal_title">
+          Ready to Turn Your Day Into a Webtoon?
+        </h3>
+        <p class="text-sm text-inkMuted leading-relaxed" data-i18n="modal_desc">
+          ToonLog is currently in its 7-day closed beta test (Nov 29 – Dec 5, 2026). Invited testers can launch the web app directly using their registered Google account.
+        </p>
+      </div>
+
+      <div class="bg-paper rounded-2xl p-4 border border-sandBorder space-y-2 text-xs text-ink">
+        <div class="flex justify-between">
+          <span class="text-inkMuted" data-i18n="modal_sched_label">Beta Period:</span>
+          <span class="font-semibold">Nov 29, 09:00 UTC – Dec 5, 23:59 UTC</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-inkMuted" data-i18n="modal_quota_label">Daily Allowance:</span>
+          <span class="font-semibold" data-i18n="modal_quota_val">3 Webtoons + 2 Character Edits / day</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2.5 pt-1">
+        <a
+          href="https://toonlog-beta-test.ai.studio"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-3.5 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white font-semibold text-sm text-center shadow-sm transition"
+          data-i18n="modal_launch_btn"
+        >
+          Open ToonLog Beta App ↗
+        </a>
+        <a
+          href="mailto:beokricky@gmail.com?subject=ToonLog%20Waitlist%20%2F%20Beta%20Inquiry"
+          class="w-full py-3 rounded-2xl bg-paperAlt hover:bg-sandBorder/70 text-ink font-semibold text-xs text-center transition"
+          data-i18n="modal_waitlist_btn"
+        >
+          Request Public Launch Notification (Email)
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bilingual Dictionary & Interactive Scripts -->
+  <script>
+    const translations = {
+      en: {
+        nav_story: 'Story & Philosophy',
+        nav_usecases: 'Use Cases',
+        nav_how: 'How It Works',
+        nav_pricing: 'Pricing',
+        nav_faq: 'FAQ',
+        nav_cta: 'Start Webtoon Diary',
+        hero_badge: 'Closed Beta Live · Nov 29 – Dec 5, 2026',
+        hero_title: 'Speak your day. Keep it as a 4-panel webtoon.',
+        hero_subtitle:
+          "No blank-page pressure. No writing fatigue. Just say how your day felt, and ToonLog turns your passing moments into a warm, vertical-scrolling 4-panel comic diary you'll actually love looking back on.",
+        hero_cta_primary: 'Try ToonLog',
+        hero_cta_secondary: 'See How It Works',
+        hero_trust_1: 'Voice or text in 30 seconds',
+        hero_trust_2: 'Consistent personal protagonist',
+        hero_trust_3: 'Export as PDF E-Book',
+        mock_preview_badge: 'Interactive Preview',
+        mock_protagonist: 'Protagonist',
+        mock_protagonist_desc: 'Warm webtoon style · Consistent character',
+        mock_sample_label: 'Try a Sample Voice Note:',
+        mock_tab_1: 'Half-Day Off',
+        mock_tab_2: 'Rainy Café',
+        mock_long_png: '4-Panel Webtoon',
+        story_eyebrow: 'Story & Philosophy',
+        story_title: 'Why I Built ToonLog: For Everyone Who Wants to Remember, Without the Burden of Writing',
+        story_lead:
+          'We all know keeping a daily journal brings clarity and peace—yet sitting down at the end of a tiring day to stare at a blank page takes real willpower. As an everyday creator in my 50s in Korea who values daily reflection, I asked a simple question: "What if you could just talk about your day like telling a friend, and wake up to a 4-panel comic of your life?"',
+        pillar_1_title: 'Zero Friction, Pure Voice',
+        pillar_1_desc:
+          'Lower the barrier to journaling. No need to craft polished sentences—just tap the microphone and speak naturally for 30 seconds on your commute or before bed.',
+        pillar_2_title: 'Brief Visuals, Lasting Memories',
+        pillar_2_desc:
+          'Walls of text rarely get re-read. Four expressive panels with concise dialogue capture the mood and atmosphere of your day so you actually enjoy revisiting your past.',
+        pillar_3_title: 'Privacy-First & Authentic',
+        pillar_3_desc:
+          'No social feed pressure, no likes, and no public performance. Your diaries stay privately on your device, starring your own consistent protagonist.',
+        use_eyebrow: 'Use Cases',
+        use_title: 'Made for Every Chapter of Real Life',
+        use_subtitle:
+          'Whether you struggle to keep a written diary or want a visual keepsake of a special season, ToonLog adapts to your story.',
+        case_1_title: 'Everyday Moments & Busy Professionals',
+        case_1_desc:
+          'Capture small wins, funny subway observations, or quiet evening thoughts without opening a notebook or typing a single paragraph.',
+        case_2_title: "Couple's Date Log",
+        case_2_desc:
+          'Turn weekend café dates, road trips, and silly everyday inside jokes into an ongoing comic series you can share and laugh over together.',
+        case_3_title: 'Parenting & Growth Diary',
+        case_3_desc:
+          'Too exhausted to write after putting the kids to bed? Speak for 20 seconds to preserve their funny quotes and milestones before they fade.',
+        case_4_title: 'Personal Memoir & New Chapters',
+        case_4_desc:
+          'Document a career transition, travel sabbatical, or second act in life—and compile your episodes into a printable PDF comic book.',
+        how_eyebrow: 'How It Works',
+        how_title: 'From Spoken Thought to Comic Book in 3 Simple Steps',
+        step_1_quota: 'Up to 2× / day',
+        step_1_title: 'Set Up Your Protagonist',
+        step_1_desc:
+          'Snap a selfie or upload a photo once. ToonLog creates a warm webtoon version of you so your character stays consistent across every single diary entry.',
+        step_2_quota: 'Voice or Text',
+        step_2_title: 'Speak or Write Your Day',
+        step_2_desc:
+          'Pick Today or Yesterday, tap the red microphone, and talk freely. Review or tweak the transcribed text anytime before generating your comic.',
+        step_3_quota: 'PNG & PDF Book',
+        step_3_title: 'Generate, Archive & Export PDF',
+        step_3_desc:
+          'Watch your story become a 4-panel vertical webtoon. Revisit entries in your Archive, download Long PNGs, or publish your collection as a PDF E-Book.',
+        price_eyebrow: 'Pricing Policy',
+        price_title: 'Simple, Transparent & Built to Last',
+        price_subtitle:
+          'AI comic illustration carries real per-panel generation costs. Our upcoming subscription keeps daily journaling affordable while unlocking unlimited PDF E-Book publishing.',
+        price_beta_note:
+          'Closed Beta Testers (Nov 29 – Dec 5, 2026) enjoy full Standard-tier limits completely free!',
+        plan_free_name: 'Free Trial',
+        plan_free_tag: 'Starter',
+        plan_free_period: '/ forever',
+        plan_free_desc: 'Experience turning your voice into a 4-panel webtoon diary before subscribing.',
+        plan_free_f1: 'Starter trial comic generations',
+        plan_free_f2: 'Basic protagonist character setup',
+        plan_free_f3: 'Personal Archive & Long PNG download',
+        plan_free_f4: 'PDF E-Book export preview',
+        plan_free_cta: 'Start with Free Trial',
+        plan_std_badge: 'Recommended · Planned',
+        plan_std_name: 'Standard Diary',
+        plan_std_price: '₩5,900 ~ ₩7,900',
+        plan_std_period: '/ month (~4.99–5.99)',
+        plan_std_desc: 'Designed for consistent daily journaling and turning your memories into a keepsake book.',
+        plan_std_f1: 'Up to 3 comic generations/regenerations every day',
+        plan_std_f2: 'Up to 2 protagonist updates every day',
+        plan_std_f3: 'Full Archive with emotion tags & Long PNG export',
+        plan_std_f4: 'Unlimited PDF E-Book compilation & publishing',
+        plan_std_cta: 'Join Closed Beta (Free Access)',
+        faq_title: 'Frequently Asked Questions',
+        faq_q1: 'Do I need any drawing or writing skills?',
+        faq_a1:
+          'Not at all. Just speak naturally about what happened today or type a few casual lines. ToonLog automatically structures the 4-panel story, dialogue bubbles, and illustrations for you.',
+        faq_q2: 'Does ToonLog support both Korean and English?',
+        faq_a2:
+          'Yes! You can switch the app interface between 한국어 and EN anytime with one tap, and your webtoon dialogue is generated naturally in the language you speak or write.',
+        faq_q3: 'How are my photos and diary entries stored?',
+        faq_a3:
+          "Your uploaded selfie is used solely to establish your protagonist's visual character look. Your comic diaries are saved privately in your browser's local storage—never posted to a public feed.",
+        faq_q4: 'Can I save or print my webtoon diaries as a book?',
+        faq_a4:
+          'Yes! Every single comic can be downloaded as a vertical Long PNG image, and you can bundle multiple entries from your Archive into a clean, readable PDF E-Book for permanent keepsake or printing.',
+        footer_creator: 'Created by Heebok (Heebok in Korea) — Honest stories & creative tools from Korea.',
+        footer_contact: 'Contact & Beta Support',
+        modal_badge: '7-Day Closed Beta',
+        modal_title: 'Ready to Turn Your Day Into a Webtoon?',
+        modal_desc:
+          'ToonLog is currently in its 7-day closed beta test (Nov 29 – Dec 5, 2026). Invited testers can launch the web app directly using their registered Google account.',
+        modal_sched_label: 'Beta Period:',
+        modal_quota_label: 'Daily Allowance:',
+        modal_quota_val: '3 Webtoons + 2 Character Edits / day',
+        modal_launch_btn: 'Open ToonLog Beta App ↗',
+        modal_waitlist_btn: 'Request Public Launch Notification (Email)',
+      },
+      ko: {
+        nav_story: '개발 철학',
+        nav_usecases: '사용 용도',
+        nav_how: '사용 방법',
+        nav_pricing: '요금 정책',
+        nav_faq: '자주 묻는 질문',
+        nav_cta: '웹툰 일기 시작하기',
+        hero_badge: '클로즈 베타 진행 중 · 2026. 11. 29 – 12. 05',
+        hero_title: '말하듯 기록하는 하루, 나만의 4컷 웹툰 일기',
+        hero_subtitle:
+          '백지 앞에서 망설일 필요도, 애써 문장을 다듬을 필요도 없습니다. 오늘 스쳐 간 감정과 순간을 목소리로 들려주면, 다시 꺼내 보고 싶은 따뜻한 세로 4컷 웹툰 일기로 완성해 드립니다.',
+        hero_cta_primary: 'ToonLog 시작하기',
+        hero_cta_secondary: '사용 방법 보기',
+        hero_trust_1: '30초 음성·텍스트 입력',
+        hero_trust_2: '일관된 나만의 주인공 캐릭터',
+        hero_trust_3: 'PDF 전자책 출판 및 소장',
+        mock_preview_badge: '인터랙티브 미리보기',
+        mock_protagonist: '주인공 캐릭터',
+        mock_protagonist_desc: '따뜻한 웹툰 화풍 · 일관된 외형 유지',
+        mock_sample_label: '예시 음성 일기 눌러보기:',
+        mock_tab_1: '반차 쓴 오후',
+        mock_tab_2: '비 오는 카페',
+        mock_long_png: '4컷 세로 웹툰',
+        story_eyebrow: 'Story & Philosophy',
+        story_title: '개발 이야기: 기록하고 싶지만 쓰기엔 지친 이들을 위해',
+        story_lead:
+          '매일 일기를 쓰면 마음이 정돈된다는 걸 알면서도, 피곤한 하루 끝에 책상에 앉아 글을 쓰는 일은 큰 의지가 필요합니다. 매일의 기록을 소중히 여기는 한국의 평범한 50대 크리에이터로서 스스로에게 물었습니다. "친구에게 오늘 하루를 털어놓듯 말하면, 한 편의 만화로 남겨줄 수는 없을까?"',
+        pillar_1_title: '기록의 문턱을 낮추다',
+        pillar_1_desc:
+          '멋진 문장을 쓰려고 애쓰지 마세요. 퇴근길이나 잠들기 전, 마이크 버튼을 누르고 30초만 편하게 이야기하면 충분합니다.',
+        pillar_2_title: '긴 글보다 오래 남는 한 장면의 회고',
+        pillar_2_desc:
+          '빽빽한 줄글 일기는 다시 펼쳐보기 어렵지만, 네 컷의 그림과 짧은 대사로 압축된 하루는 시간이 지나도 당시의 공기를 생생히 떠올리게 합니다.',
+        pillar_3_title: '당신의 일기는 오직 당신의 것',
+        pillar_3_desc:
+          '남에게 보여주기 위한 SNS 피드나 좋아요 경쟁이 없습니다. 나만의 주인공 캐릭터와 함께 내 기기에 조용히 쌓이는 가장 사적인 기록 공간입니다.',
+        use_eyebrow: 'Use Cases',
+        use_title: '이런 분들께 꼭 맞습니다',
+        use_subtitle:
+          '글쓰기 부담 때문에 매번 일기장을 덮었던 분부터, 인생의 특별한 시기를 그림으로 남기고 싶은 분까지 다양하게 활용할 수 있습니다.',
+        case_1_title: '일상의 조각을 남기고 싶은 직장인·1인 가구',
+        case_1_desc:
+          '퇴근길의 소소한 기쁨, 출근길의 짧은 생각, 하루의 끝에서 느낀 감정을 노트 펼칠 필요 없이 4컷 만화로 가볍게 남깁니다.',
+        case_2_title: '연인의 데이트 일기',
+        case_2_desc:
+          '함께 다녀온 카페, 주말 여행의 에피소드, 둘만 아는 사소한 농담까지 우리만의 연재 웹툰처럼 차곡차곡 모을 수 있습니다.',
+        case_3_title: '아이의 성장을 담는 육아 일기',
+        case_3_desc:
+          '육아로 지쳐 긴 글을 쓸 틈이 없는 부모님도 목소리만으로 아이의 첫마디와 사랑스러운 순간을 동화 같은 만화로 간직합니다.',
+        case_4_title: '인생의 챕터를 정리하는 회고록',
+        case_4_desc:
+          '새로운 도전, 은퇴 후의 일상, 긴 여행의 발자취를 한 권의 그림 에세이처럼 엮어 나만의 PDF 책으로 소장하세요.',
+        how_eyebrow: 'How It Works',
+        how_title: '목소리 한 마디가 4컷 웹툰이 되는 3단계',
+        step_1_quota: '하루 최대 2회',
+        step_1_title: '나만의 주인공 설정',
+        step_1_desc:
+          '셀카 한 장이나 상반신 사진을 등록하면 웹툰 속 나의 캐릭터가 만들어집니다. 매번 일기를 쓸 때마다 일관된 주인공의 모습으로 그려집니다.',
+        step_2_quota: '음성 또는 텍스트',
+        step_2_title: '목소리로 하루 들려주기',
+        step_2_desc:
+          '오늘 또는 어제 날짜를 고르고 빨간 마이크 버튼을 눌러 편하게 말하세요. 변환된 텍스트는 생성 전에 언제든 자유롭게 수정할 수 있습니다.',
+        step_3_quota: 'PNG & PDF 전자책',
+        step_3_title: '4컷 웹툰 감상 및 PDF 출판',
+        step_3_desc:
+          '완성된 세로 4컷 웹툰을 보관함(Archive)에 모으고, 긴 이미지(Long PNG) 저장은 물론 한 권의 PDF 전자책으로 엮어 영구 소장할 수 있습니다.',
+        price_eyebrow: 'Pricing Policy',
+        price_title: '투명하고 합리적인 구독 모델',
+        price_subtitle:
+          'AI 웹툰 생성 원가를 투명하게 반영해 매일 부담 없이 기록할 수 있도록 설계했습니다. 소장 가치가 높은 PDF 전자책 출판 기능을 무제한으로 지원합니다.',
+        price_beta_note:
+          '클로즈 베타 테스터(2026. 11. 29 – 12. 05)는 모든 스탠다드 혜택을 무료로 이용하실 수 있습니다!',
+        plan_free_name: '무료 체험 (Free)',
+        plan_free_tag: '체험용',
+        plan_free_period: '/ 무료',
+        plan_free_desc: '구독 전 내 목소리가 4컷 웹툰 일기로 바뀌는 즐거움을 먼저 경험해 보세요.',
+        plan_free_f1: '초기 체험용 웹툰 일기 생성 제공',
+        plan_free_f2: '기본 주인공 캐릭터 설정',
+        plan_free_f3: '보관함(Archive) 및 긴 이미지(Long PNG) 저장',
+        plan_free_f4: 'PDF 전자책 내보내기 미리보기',
+        plan_free_cta: '무료로 체험하기',
+        plan_std_badge: '추천 · 정식 출시 예정',
+        plan_std_name: '스탠다드 일기 (Standard)',
+        plan_std_price: '월 ₩5,900 ~ ₩7,900',
+        plan_std_period: '(약 $4.99 ~ $5.99)',
+        plan_std_desc: '꾸준한 매일의 기록과 나만의 웹툰 일기장 출판을 위한 핵심 플랜입니다.',
+        plan_std_f1: '매일 최대 3회 웹툰 생성 및 재생성',
+        plan_std_f2: '매일 최대 2회 주인공 캐릭터 생성·수정',
+        plan_std_f3: '감정 태그 보관함 전체 이용 및 고화질 이미지 저장',
+        plan_std_f4: '무제한 PDF 전자책(E-Book) 묶음 출판 기능',
+        plan_std_cta: '클로즈 베타 참여하기 (무료)',
+        faq_title: '자주 묻는 질문',
+        faq_q1: '그림 실력이나 글솜씨가 전혀 없어도 괜찮나요?',
+        faq_a1:
+          '네, 전혀 필요 없습니다. 오늘 있었던 일을 친구에게 말하듯 들려주거나 짧게 적어주시면 AI가 4컷 장면 구성, 말풍선 대사, 그림까지 자동으로 완성해 줍니다.',
+        faq_q2: '한국어와 영어 모두 지원하나요?',
+        faq_a2:
+          '네! 앱 상단의 버튼으로 한국어와 영어 화면을 즉시 전환할 수 있으며, 사용자가 말하거나 입력한 언어에 맞춰 웹툰 대사도 자연스럽게 생성됩니다.',
+        faq_q3: '내가 올린 셀카와 일기 내용은 안전하게 보관되나요?',
+        faq_a3:
+          '업로드한 사진은 오직 주인공 캐릭터 외형을 설정하는 용도로만 사용됩니다. 생성된 모든 웹툰 일기는 외부에 공개되지 않고 사용자 브라우저 내 개인 저장소에 보관됩니다.',
+        faq_q4: '작성한 일기들을 모아서 책처럼 소장할 수 있나요?',
+        faq_a4:
+          '네! 개별 웹툰을 세로 긴 이미지(Long PNG)로 저장할 수 있을 뿐 아니라, 보관함의 일기들을 모아 깔끔한 PDF 전자책(E-Book)으로 내보내 영구 소장하거나 인쇄할 수 있습니다.',
+        footer_creator: 'Created by Heebok (Heebok in Korea) — 한국의 평범한 일상과 진솔한 이야기를 전합니다.',
+        footer_contact: '문의 및 베타 지원',
+        modal_badge: '7일 클로즈 베타',
+        modal_title: '오늘 하루를 4컷 웹툰으로 남겨볼까요?',
+        modal_desc:
+          '현재 ToonLog는 7일간의 클로즈 베타 테스트(2026. 11. 29 – 12. 05)를 진행하고 있습니다. 초대된 테스터는 등록된 Google 계정으로 로그인해 바로 이용하실 수 있습니다.',
+        modal_sched_label: '베타 일정:',
+        modal_quota_label: '일일 생성 한도:',
+        modal_quota_val: '웹툰 일기 3회 + 캐릭터 수정 2회 / 일',
+        modal_launch_btn: 'ToonLog 베타 앱 열기 ↗',
+        modal_waitlist_btn: '정식 출시 알림 신청하기 (이메일)',
+      },
+    };
+const sampleStories = [
+      {
+        en: {
+          transcript:
+            '"Took a half-day off at 1 PM today! Packed my bag early, grabbed a warm coffee, and spent a quiet afternoon building my own app."',
+          emotion: '✨ Excited',
+          title: 'My Digital Sanctuary',
+          panels: [
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/halfday-01.jpg',
+            },
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/halfday-02.jpg',
+            },
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/halfday-03.jpg',
+            },
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/halfday-04.jpg',
+            },
+          ],
+        },
+        ko: {
+          transcript:
+            '"오늘 오후 1시에 반차를 썼다! 일찍 가방을 챙겨 나와 따뜻한 라떼 한 잔을 들고 나만의 앱을 만드는 조용한 오후를 보냈다."',
+          emotion: '✨ 설렘 · 뿌듯함',
+          title: '나만의 디지털 안식처',
+          panels: [
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/halfday-01.jpg',
+            },
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/halfday-02.jpg',
+            },
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/halfday-03.jpg',
+            },
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/halfday-04.jpg',
+            },
+          ],
+        },
+      },
+      {
+        en: {
+          transcript:
+            '"It started raining on my walk home, so I ducked into a small neighborhood bakery. The smell of warm bread instantly melted away a stressful day."',
+          emotion: '🌿 Grateful',
+          title: 'Raindrops & Warm Bread',
+          panels: [
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/rainy-01.jpg',
+            },
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/rainy-02.jpg',
+            },
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/rainy-03.jpg',
+            },
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/rainy-04.jpg',
+            },
+          ],
+        },
+        ko: {
+          transcript:
+            '"집에 걸어오는 길에 갑자기 비가 내려 동네 작은 빵집으로 들어갔다. 갓 구운 빵 냄새 덕분에 하루의 피로가 눈 녹듯 사라졌다."',
+          emotion: '🌿 감사 · 편안함',
+          title: '빗방울과 따뜻한 식빵',
+          panels: [
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/rainy-01.jpg',
+            },
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/rainy-02.jpg',
+            },
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/rainy-03.jpg',
+            },
+            {
+              image: 'https://raw.githubusercontent.com/nimibog/ToonLog_LandingPage/main/rainy-04.jpg',
+            },
+          ],
+        },
+      },
+    ];
+
+    let currentLang = 'en';
+    let currentSampleIdx = 0;
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      // Update toggle button styles
+      const btnKo = document.getElementById('btn-lang-ko');
+      const btnEn = document.getElementById('btn-lang-en');
+      if (lang === 'ko') {
+        btnKo.className = 'px-2.5 py-1 rounded-full text-xs font-semibold transition bg-ink text-white shadow-sm';
+        btnEn.className = 'px-2.5 py-1 rounded-full text-xs font-semibold transition text-inkMuted hover:text-ink';
+      } else {
+        btnEn.className = 'px-2.5 py-1 rounded-full text-xs font-semibold transition bg-ink text-white shadow-sm';
+        btnKo.className = 'px-2.5 py-1 rounded-full text-xs font-semibold transition text-inkMuted hover:text-ink';
+      }
+
+      // Translate all data-i18n elements
+      const dict = translations[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      // Re-render current sample story in selected language
+      renderSampleStory();
+    }
+
+    function selectSampleStory(idx) {
+      currentSampleIdx = idx;
+      const btn0 = document.getElementById('sample-btn-0');
+      const btn1 = document.getElementById('sample-btn-1');
+
+      if (idx === 0) {
+        btn0.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-ink text-white transition';
+        btn1.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-inkMuted border border-sandBorder hover:text-ink transition';
+      } else {
+        btn1.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-ink text-white transition';
+        btn0.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-inkMuted border border-sandBorder hover:text-ink transition';
+      }
+
+      renderSampleStory();
+    }
+
+function renderSampleStory() {
+      const story = sampleStories[currentSampleIdx][currentLang];
+      const transcriptEl = document.getElementById('mock-transcript');
+      const emotionEl = document.getElementById('mock-emotion');
+      const titleEl = document.getElementById('mock-comic-title');
+
+      if (transcriptEl) transcriptEl.textContent = story.transcript;
+      if (emotionEl) emotionEl.textContent = story.emotion;
+      if (titleEl) titleEl.textContent = story.title;
+
+      story.panels.forEach((p, i) => {
+        const num = i + 1;
+        const bubbleEl = document.getElementById(`panel-${num}-bubble`);
+        const captionEl = document.getElementById(`panel-${num}-caption`);
+        const imgEl = document.getElementById(`panel-${num}-img`);
+
+        if (bubbleEl && p.bubble !== undefined) bubbleEl.textContent = p.bubble;
+        if (captionEl && p.caption !== undefined) captionEl.textContent = p.caption;
+        if (imgEl && p.image) {
+          imgEl.src = p.image;
+        }
+      });
+    }
+
+
+
+    function highlightStep(stepNum) {
+      [1, 2, 3].forEach((n) => {
+        const card = document.getElementById(`step-card-${n}`);
+        if (n === stepNum) {
+          card.classList.remove('border', 'border-sandBorder', 'shadow-card');
+          card.classList.add('border-2', 'border-terracotta', 'shadow-editorial');
+        } else {
+          card.classList.remove('border-2', 'border-terracotta', 'shadow-editorial');
+          card.classList.add('border', 'border-sandBorder', 'shadow-card');
+        }
+      });
+    }
+
+    function toggleFaq(index) {
+      const ans = document.getElementById(`faq-ans-${index}`);
+      const icon = document.getElementById(`faq-icon-${index}`);
+      const isHidden = ans.classList.contains('hidden');
+
+      if (isHidden) {
+        ans.classList.remove('hidden');
+        icon.textContent = '−';
+      } else {
+        ans.classList.add('hidden');
+        icon.textContent = '+';
+      }
+    }
+
+    function openBetaModal() {
+      const modal = document.getElementById('beta-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBetaModal() {
+      const modal = document.getElementById('beta-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('beta-modal').addEventListener('click', function (e) {
+      if (e.target === this) {
+        closeBetaModal();
+      }
+    });
+  </script>
+</body>
+</html>
