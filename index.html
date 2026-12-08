@@ -179,7 +179,7 @@
 
         <!-- Main Headline -->
         <h1 class="font-editorial font-black text-3xl sm:text-5xl lg:text-[3.35rem] leading-[1.34] sm:leading-[1.32] tracking-tight text-ink" data-i18n="hero_title">
-          Speak your day. <br> Keep it as a 4-panel webtoon.
+          Speak your day.<br />Keep it as a 4-panel webtoon.
         </h1>
         <!-- Subheadline -->
         <p class="text-base sm:text-lg text-inkMuted leading-relaxed max-w-xl mx-auto lg:mx-0" data-i18n="hero_subtitle">
@@ -732,7 +732,7 @@
   <!-- Bilingual Dictionary & Interactive Scripts -->
   <script>
     // Optional: set your Google Apps Script Web App URL here to collect requests into Google Sheets
-    const TRIAL_ENDPOINT_URL = "";
+    const TRIAL_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbz7thXBDoMLM5qIFP2PPFAE_OIKrkQVbFpWhhnASYE7rSbLOkCBMMjxOqe9vRAzdTZK/exec";
 
     const translations = {
       en: {
@@ -749,7 +749,7 @@
         trial_submit_btn: 'Request Trial',
         trial_consent_text:
           'I agree to record my Gmail address solely for free trial access setup and onboarding updates.',
-        hero_title: 'Speak your day. Keep it as a 4-panel webtoon.',
+        hero_title: 'Speak your day.<br />Keep it as a 4-panel webtoon.',
         hero_subtitle:
           "No blank-page pressure. No writing fatigue. Just say how your day felt, and ToonLog turns your passing moments into a warm, vertical-scrolling 4-panel comic diary you'll actually love looking back on.",
         hero_cta_primary: 'Join Membership',
@@ -1034,7 +1034,11 @@
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.getAttribute('data-i18n');
         if (dict[key]) {
-          el.textContent = dict[key];
+          if (key === 'hero_title') {
+            el.innerHTML = dict[key];
+          } else {
+            el.textContent = dict[key];
+          }
         }
       });
 
